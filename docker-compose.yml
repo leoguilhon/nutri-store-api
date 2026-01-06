@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    container_name: nutri_store_db
+    environment:
+      POSTGRES_USER: nutri
+      POSTGRES_PASSWORD: nutri
+      POSTGRES_DB: nutri_store
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: nutri_store_api
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql+psycopg://nutri:nutri@db:5432/nutri_store
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+
+volumes:
+  pgdata:
