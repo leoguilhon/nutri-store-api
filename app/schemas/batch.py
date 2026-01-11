@@ -1,11 +1,11 @@
 from datetime import date
-from pydantic import BaseModel, Field, conint
+from pydantic import BaseModel, Field
 
 class BatchCreate(BaseModel):
     batch_code: str = Field(min_length=1, max_length=80)
     expiry_date: date
     received_at: date
-    qty_total: conint(ge=1)
+    qty_total: int = Field(ge=1)
     supplier_name: str | None = Field(default=None, max_length=160)
 
 class BatchOut(BaseModel):
