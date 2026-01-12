@@ -1,5 +1,5 @@
 from datetime import date
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Response
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -39,3 +39,13 @@ def list_batches_for_product(
     if valid_only:
         q = q.filter(Batch.expiry_date >= date.today())
     return q.order_by(Batch.expiry_date.asc()).all()
+
+@router.delete("/{batch_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_batch(batch_id: int, db: Session = Depends(get_db)):
+    b = db.query(Batch).filter(Batch.id == batch_id).first()
+    if not b:
+        raise HTTPException(status_code=404, detail="Batch not found")
+
+    db.delete(b)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
